@@ -7,4 +7,12 @@ def health_check(request: Request):
         "method": request.method,
         "path": request.url.path
     }
+@app.post("/upload/raw")
+async def upload_raw(request: Request):
 
+    pdf_bytes = await request.body()
+
+    return {
+        "content_type": request.headers.get("content-type"),
+        "received_bytes": len(pdf_bytes)
+    }
