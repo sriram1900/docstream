@@ -1,4 +1,4 @@
-from fastapi import FastAPI,Request
+from fastapi import FastAPI,Request,UploadFile
 app = FastAPI(title="DocStream")
 @app.get("/health")
 def health_check(request: Request):
@@ -15,4 +15,10 @@ async def upload_raw(request: Request):
     return {
         "content_type": request.headers.get("content-type"),
         "received_bytes": len(pdf_bytes)
+    }
+@app.post("/upload")
+async def upload(file: UploadFile):
+    return{
+        "filename":file.filename,
+        "content_type":file.content_type
     }
