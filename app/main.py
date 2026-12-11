@@ -1,5 +1,6 @@
 from fastapi import FastAPI,Request,UploadFile
 from pathlib import Path
+import uuid
 app = FastAPI(title="DocStream")
 @app.get("/health")
 def health_check(request: Request):
@@ -22,7 +23,10 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 @app.post("/upload")
 async def upload(file: UploadFile):
     pdf_bytes=await file.read()
-    destination=UPLOAD_DIR/"upload.pdf"
+    original_filename=file.filename
+    document_id=uuid.uuid4()
+    storage_filename=f"{document_id}.pdf"
+    destination=UPLOAD_DIR/storage_filename
     with open(destination,"wb") as output:
         output.write(pdf_bytes)
     return{
