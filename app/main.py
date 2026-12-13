@@ -1,7 +1,8 @@
-from fastapi import FastAPI,Request,UploadFile
+from fastapi import FastAPI,Request,UploadFile,HTTPException
 from pathlib import Path
 import uuid
 app = FastAPI(title="DocStream")
+
 @app.get("/health")
 def health_check(request: Request):
     return {
@@ -9,6 +10,7 @@ def health_check(request: Request):
         "method": request.method,
         "path": request.url.path
     }
+
 @app.post("/upload/raw")
 async def upload_raw(request: Request):
 
@@ -18,10 +20,18 @@ async def upload_raw(request: Request):
         "content_type": request.headers.get("content-type"),
         "received_bytes": len(pdf_bytes)
     }
+
 UPLOAD_DIR=Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 @app.post("/upload")
 async def upload(file: UploadFile):
+    form=await file.read(5)
+    if form!=b"%pdf-" :
+        raise HTTPException(
+            status_code=400,
+            detail="only pdfs are accepted"
+        )
+    await file.seek(0)
     pdf_bytes=await file.read()
     original_filename=file.filename
     document_id=uuid.uuid4()
