@@ -8,7 +8,12 @@ if not DATABASE_URL:
 
 engine = create_async_engine(DATABASE_URL)
 
+#creating a session factory
 SessionLocal = async_sessionmaker(
     bind=engine,
     expire_on_commit=False
 )
+#Managing session lifetime
+async def get_db():
+    async with SessionLocal() as session:
+        yield session
