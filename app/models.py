@@ -10,7 +10,7 @@ class Document(Base):
         Uuid,
         primary_key=True
     )
-    original_filename: Mapped[String]=mapped_column(
-        String,
-        nullable=False
-    )
+    original_filename: Mapped[str] = mapped_column(
+    String(255),
+    nullable=False
+)
