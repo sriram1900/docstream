@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from pathlib import Path
 import uuid
+from app.models import Document
 app = FastAPI(title="DocStream")
 
 @app.get("/health")
@@ -26,10 +27,13 @@ async def upload_raw(request: Request):
 
 UPLOAD_DIR=Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
-@app.post("/upload")
-async def upload(file: UploadFile):
+
+@app.post("/upload",status_code=201)
+async def upload(file: UploadFile,
+                  db: AsyncSession = Depends(get_db)
+                  ):
     form=await file.read(5)
-    if form!=b"%pdf-" :
+    if form!=b"%PDF-" :
         raise HTTPException(
             status_code=400,
             detail="only pdfs are accepted"
@@ -42,8 +46,20 @@ async def upload(file: UploadFile):
     destination=UPLOAD_DIR/storage_filename
     with open(destination,"wb") as output:
         output.write(pdf_bytes)
-    return{
-        "filename":file.filename,
-        "content_type":file.content_type
+    document=Document(
+        id=document_id,
+        original_filename=original_filename,
+        storage_path=str(destination),
+        content_type="application/pdf",
+        size_bytes=len(pdf_bytes),
+        status="STORED"
+    )
+    db.add(document)
+    await db.commit()
+    return {
+    "document_id": document.id,
+    "filename": document.original_filename,
+    "size_bytes": document.size_bytes,
+    "status": document.status
     }
 
