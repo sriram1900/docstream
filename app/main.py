@@ -62,4 +62,24 @@ async def upload(file: UploadFile,
     "size_bytes": document.size_bytes,
     "status": document.status
     }
+@app.get("/documents/{document_id}")
+async def get_document(
+    document_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db)
+):
+    document = await db.get(Document, document_id)
+
+    if document is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found"
+        )
+
+    return {
+        "document_id": document.id,
+        "filename": document.original_filename,
+        "content_type": document.content_type,
+        "size_bytes": document.size_bytes,
+        "status": document.status
+    }
 
